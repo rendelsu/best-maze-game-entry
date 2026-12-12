@@ -7,7 +7,7 @@ import {
   WARDEN_HIT_OIL, LANTERN_RADIUS, FLARE_RADIUS, FLARE_SECONDS,
   FLOORS, SCORE, parSeconds,
 } from './config.js';
-import { generateFloor, openGate, findPath, cellAt, cellX, cellY, NORTH, EAST, SOUTH, WEST } from './maze.js';
+import { generateFloor, openGate, findPath, openNeighbours, cellAt, cellX, cellY, NORTH, EAST, SOUTH, WEST } from './maze.js';
 import { makeRng } from './random.js';
 
 export function cellCenter(maze, cell) {
@@ -68,6 +68,8 @@ export function startFloor(run, floorIndex) {
   run.message = FLOORS[floorIndex].name + ' — find the dawn gate';
   run.messageUntil = 3.2;
   run.clearReport = null;
+  run.deadEndWarned = false;
+  run.lowOilWarned = false;
   run.state = 'playing';
   lightAround(run, LANTERN_RADIUS);
   return run;
@@ -197,6 +199,15 @@ function countStep(run) {
   run.oil -= OIL_BURN_PER_STEP;
   run.score -= SCORE.stepPenalty;
   run.events.push({ type: 'step', x: run.keeper.x, y: run.keeper.y });
+  // A dead end you can feel: hollow sound, and the lantern remarks on it.
+  if (cell !== run.maze.start && cell !== run.maze.exit &&
+      openNeighbours(run.maze, cell).length === 1) {
+    run.events.push({ type: 'deadEnd', x: run.keeper.x, y: run.keeper.y });
+    if (!run.deadEndWarned) {
+      run.deadEndWarned = true;
+      say(run, 'A dead end. The oil remembers every wrong turn');
+    }
+  }
 }
 
 function takePickups(run) {
@@ -360,6 +371,11 @@ export function updateRun(run, input, dt) {
   if (Math.hypot(exit.x - run.keeper.x, exit.y - run.keeper.y) < TILE * 0.55) {
     clearFloor(run);
     return;
+  }
+  if (run.oil <= 25 && !run.lowOilWarned) {
+    run.lowOilWarned = true;
+    say(run, 'The lantern is thirsty — find a flask or the dawn gate', 3.4);
+    run.events.push({ type: 'lowOil', x: run.keeper.x, y: run.keeper.y });
   }
   if (run.oil <= 0) {
     run.oil = 0;

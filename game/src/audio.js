@@ -84,6 +84,8 @@ export function createAudio() {
         case 'flare': noise(0.4, 0.12, 2600); tone(520, 0.5, 'sawtooth', 0.04, 1040); break;
         case 'chalk': noise(0.09, 0.05, 3200); break;
         case 'wardenHit': tone(220, 0.4, 'sawtooth', 0.16, 82); noise(0.3, 0.14, 700); break;
+        case 'deadEnd': tone(98, 0.35, 'sine', 0.14, 73); noise(0.12, 0.04, 300); break;
+        case 'lowOil': tone(1175, 0.16, 'triangle', 0.1); tone(1175, 0.16, 'triangle', 0.1, null, 0.22); break;
         case 'dark': tone(330, 1.4, 'sine', 0.16, 55); break;
         case 'clear': [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.8, 'triangle', 0.14, null, i * 0.13)); break;
         case 'start': tone(392, 0.35, 'triangle', 0.12); tone(587, 0.45, 'triangle', 0.12, null, 0.12); break;

@@ -527,6 +527,15 @@ export function createRenderer(canvas) {
       const ey = mapY + (cellY(maze, maze.exit) + 0.5) * cellH;
       drawStar(ex, ey, 7 + Math.sin(now * 3) * 1.2, '#d99a16');
     }
+    // Wardens inside the lantern's reach are inked as cold blue dots.
+    for (const warden of run.wardens) {
+      const wDist = Math.hypot(warden.x - run.keeper.x, warden.y - run.keeper.y) / TILE;
+      if (wDist > lanternRadius(run)) continue;
+      ctx.fillStyle = '#3a6ea8';
+      ctx.beginPath();
+      ctx.arc(x + (warden.x / TILE) * cellW, mapY + (warden.y / TILE) * cellH, 3.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
     const kx = x + (run.keeper.x / TILE) * cellW;
     const ky = mapY + (run.keeper.y / TILE) * cellH;
     ctx.fillStyle = '#b5533c';
@@ -593,7 +602,8 @@ export function createRenderer(canvas) {
     roundRect(x, oilY + 9, w, 17, 8);
     ctx.fill();
     const share = Math.max(0, run.oil) / OIL_MAX;
-    const oilColor = share > 0.35 ? '#ffb84d' : share > 0.15 ? '#ff8a3c' : '#ff5a3c';
+    const oilColor = share > 0.35 ? '#ffb84d' : share > 0.15 ? '#ff8a3c'
+      : (Math.sin(performance.now() / 140) > 0 ? '#ff5a3c' : '#c22e14');
     ctx.fillStyle = oilColor;
     if (share > 0) { roundRect(x + 2, oilY + 11, (w - 4) * share, 13, 6); ctx.fill(); }
     ctx.fillStyle = '#f4e8c4';
